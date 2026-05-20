@@ -1,10 +1,11 @@
-# [Project name]
+# Runway
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A project management web app for small B2B SaaS startup teams to track tasks, assign owners, set deadlines, and view progress across projects.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/app run dev` — run the frontend dev server
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,6 +15,7 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS, shadcn/ui, Wouter routing, TanStack Query
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,15 +24,27 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for all API contracts)
+- `lib/db/src/schema/` — Drizzle schema: `members.ts`, `projects.ts`, `tasks.ts`
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/app/src/pages/` — Frontend pages: Dashboard, Projects, ProjectDetail, Tasks, Members
+- `artifacts/app/src/components/Layout.tsx` — App shell with sidebar navigation
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Contract-first API: OpenAPI spec → Orval codegen → typed React Query hooks on frontend, Zod schemas on backend
+- Single shared Express API server serving all routes under `/api`
+- Drizzle ORM with PostgreSQL; schema push (not migrations) in dev
+- Wouter for lightweight client-side routing with BASE_URL support
+- Tasks have cascade delete on project removal, set-null on member removal
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Dashboard**: Live metrics (active projects, task status breakdown, overdue count, completion %), recent activity feed, team workload view
+- **Projects**: Create/archive/delete projects with color coding; drill into individual project detail
+- **Project Detail**: Task list per project with status/priority filters, progress bar, inline status editing
+- **Tasks**: Cross-project task list with filters by status, priority, project, and assignee; inline status changes
+- **Team**: Member directory with roles; add/remove members
 
 ## User preferences
 
@@ -38,7 +52,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after editing `openapi.yaml`
+- The `/tasks/activity` route must be registered BEFORE `/tasks/:id` to avoid Express treating "activity" as an ID param
+- Link component from wouter renders as `<a>` — do not nest an `<a>` inside it
 
 ## Pointers
 
